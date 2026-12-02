@@ -1,0 +1,66 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Soggetto {
+  id                  Int      @id @default(autoincrement())
+  nome                String
+  cognome             String
+  luogoNascita        String?
+  dataNascita         String?
+  comuneResidenza     String?
+  via                 String?
+  telefono            String?
+  cellulare           String?
+  numeroTessera       String?
+  rinnovoTessera      String?
+  carrozzina          Boolean  @default(false)
+  parenteRiferimento  String?
+  note                String?
+  tesserato           Boolean  @default(false)
+  dataTesseramento    String?
+  ruolo               String   @default("Assistito") // Assistito, Autista, Backoffice
+
+  interventiAssistito Intervento[] @relation("PazienteRelation")
+  interventiAutista   Intervento[] @relation("AutistaRelation")
+}
+
+model Automezzo {
+  id             Int          @id @default(autoincrement())
+  targa          String       @unique
+  modello        String?
+  carrozzina     Boolean      @default(false)
+  kmAttuali      Int          @default(0)
+  
+  interventi     Intervento[]
+}
+
+model Intervento {
+  id                    Int       @id @default(autoincrement())
+  dataRichiesta         DateTime  @default(now())
+  dataIntervento        DateTime?
+  assistitoId           Int
+  assistito             Soggetto  @relation("PazienteRelation", fields: [assistitoId], references: [id])
+  accompagnatore        String?
+  localitaIstituto      String?
+  motivazioneTrasporto  String?
+  necessitaCarrozzina   Boolean   @default(false)
+  
+  autistaId             Int?
+  autista               Soggetto? @relation("AutistaRelation", fields: [autistaId], references: [id])
+  
+  automezzoId           Int?
+  automezzo             Automezzo? @relation(fields: [automezzoId], references: [id])
+  
+  stato                 String    @default("RICHIESTO") // RICHIESTO, ASSEGNATO, IN_CORSO, COMPLETATO, ANNULLATO
+  
+  orarioInizio          DateTime?
+  orarioFine            DateTime?
+  kmPartenza            Int?
+  kmArrivo              Int?
+}
